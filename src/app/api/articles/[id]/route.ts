@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminSession } from "@/lib/auth";
+import { readDb, writeDb } from "@/lib/db";
+import { slugify } from "@/lib/utils";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const db = readDb();
+  const article = db.articles.find((a) => a.id === id || a.slug === id);
+  if (!article) {
+    return NextResponse.json({ error: "Article not found" }, { status: 404 });
+  }
+  return NextResponse.json({ article });
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await getAdminSession();
+  if (!session.authenticated) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await params;
+    const body = await req.json();
+    const db = readDb();
+    const idx = db.articles.findIndex((a) => a.id === id);
+    if (idx === -1) {
+      return NextResponse.json({ error: "Article not found" }, { status: 404 });
+    }
+
+    const current = db.articles[idx];
+    const nextSlug = body.slug ? slugify(String(body.slug)) : current.slug;
+
+    if (body.isFeatured === true) {
+      db.articles.forEach((a) => {
+        a.isFeatured = false;
+      });
+    }
+
+    const tags = Array.isArray(body.tags)
+      ? body.tags.map((t: string) => t.trim()).filter(Boolean)
+      : typeof body.tags === "string"
+        ? body.tags
+            .split(",")
+            .map((t: string) => t.trim())
+            .filter(Boolean)
+        : current.tags;
+
+    db.articles[idx] = {
+      ...current,
+      ...body,
+      id: current.id,
+      slug: nextSlug || current.slug,
+      tags,
+      updatedAt: new Date().toISOString(),
+    };
+
+    writeDb(db);
+    return NextResponse.json({ article: db.articles[idx] });
+  } catch {
+    return NextResponse.json({ error: "Failed to update article" }, { status: 400 });
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await getAdminSession();
+  if (!session.authenticated) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  const db = readDb();
+  const prevLen = db.articles.length;
+  db.articles = db.articles.filter((a) => a.id !== id);
+  if (db.articles.length === prevLen) {
+    return NextResponse.json({ error: "Article not found" }, { status: 404 });
+  }
+  writeDb(db);
+  return NextResponse.json({ ok: true });
+}

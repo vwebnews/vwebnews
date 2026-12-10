@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="960" cy="340" r="190" fill="#3b82f6" opacity="0.18"/>
+  <rect x="72" y="72" width="180" height="40" rx="6" fill="#2563eb"/>
+  <text x="162" y="99" fill="#ffffff" font-family="Arial,sans-serif" font-size="18" font-weight="bold" text-anchor="middle">SPORTS DESK</text>
+  <text x="72" y="330" fill="#ffffff" font-family="Georgia,serif" font-size="52" font-weight="bold">EDEN GARDENS THRILLER</text>
+  <text x="72" y="390" fill="#93c5fd" font-family="Arial,sans-serif" font-size="26">VWEB SPORTS • CRICKET &amp; GLOBAL ARENA</text>
+</svg>

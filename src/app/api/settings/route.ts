@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminSession } from "@/lib/auth";
+import { readDb, writeDb } from "@/lib/db";
+
+export async function GET() {
+  const db = readDb();
+  return NextResponse.json({
+    settings: db.settings,
+    adSlots: db.adSlots,
+    policies: db.policies,
+    categories: [...db.categories].sort((a, b) => a.order - b.order),
+  });
+}
+
+export async function PUT(req: NextRequest) {
+  const session = await getAdminSession();
+  if (!session.authenticated) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const db = readDb();
+
+    if (body.settings) {
+      db.settings = { ...db.settings, ...body.settings };
+    }
+    if (body.adSlots) {
+      db.adSlots = { ...db.adSlots, ...body.adSlots };
+    }
+    if (body.policies) {
+      for (const [slug, policy] of Object.entries(body.policies)) {
+        const p = policy as { title?: string; content?: string };
+        if (db.policies[slug]) {
+          db.policies[slug] = {
+            ...db.policies[slug],
+            title: p.title ?? db.policies[slug].title,
+            content: p.content ?? db.policies[slug].content,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+      }
+    }
+
+    writeDb(db);
+    return NextResponse.json({
+      ok: true,
+      settings: db.settings,
+      adSlots: db.adSlots,
+      policies: db.policies,
+    });
+  } catch {
+    return NextResponse.json({ error: "Failed to save settings" }, { status: 400 });
+  }
+}

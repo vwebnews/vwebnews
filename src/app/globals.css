@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased;
+  }
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+.article-prose h2 {
+  @apply text-2xl font-bold mt-7 mb-3 text-slate-900 dark:text-white font-serif;
+}
+
+.article-prose h3 {
+  @apply text-xl font-bold mt-6 mb-2.5 text-slate-900 dark:text-white font-serif;
+}
+
+.article-prose p {
+  @apply text-base sm:text-lg leading-relaxed mb-4 text-slate-700 dark:text-slate-300;
+}
+
+.article-prose ul {
+  @apply list-disc pl-6 mb-4 space-y-1.5 text-slate-700 dark:text-slate-300;
+}
+
+.article-prose ol {
+  @apply list-decimal pl-6 mb-4 space-y-1.5 text-slate-700 dark:text-slate-300;
+}
+
+.article-prose blockquote {
+  @apply border-l-4 border-red-600 pl-4 italic my-5 py-1 text-slate-700 dark:text-slate-300 bg-red-50/50 dark:bg-red-950/20 rounded-r;
+}
+
+.article-prose a {
+  @apply text-red-600 dark:text-red-400 underline hover:text-red-700;
+}
+
+/* Dynamic Admin Accent Color Overrides */
+html[data-accent="blue"] .bg-red-600 { background-color: #2563eb !important; }
+html[data-accent="blue"] .hover\:bg-red-700:hover { background-color: #1d4ed8 !important; }
+html[data-accent="blue"] .text-red-600 { color: #2563eb !important; }
+html[data-accent="blue"] .border-red-600 { border-color: #2563eb !important; }
+
+html[data-accent="emerald"] .bg-red-600 { background-color: #059669 !important; }
+html[data-accent="emerald"] .hover\:bg-red-700:hover { background-color: #047857 !important; }
+html[data-accent="emerald"] .text-red-600 { color: #059669 !important; }
+html[data-accent="emerald"] .border-red-600 { border-color: #059669 !important; }
+
+html[data-accent="amber"] .bg-red-600 { background-color: #d97706 !important; }
+html[data-accent="amber"] .hover\:bg-red-700:hover { background-color: #b45309 !important; }
+html[data-accent="amber"] .text-red-600 { color: #d97706 !important; }
+html[data-accent="amber"] .border-red-600 { border-color: #d97706 !important; }
