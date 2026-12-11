@@ -30,7 +30,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug);
   if (!article) {
     return { title: "Article Not Found | VWEB NEWS" };
   }
@@ -55,18 +55,22 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await getArticleBySlug(slug);
   if (!article || article.status !== "published") {
     notFound();
   }
 
-  const settings = getSiteSettings();
-  const categories = getNavCategories();
-  const allPublished = getPublishedArticles();
+  const [settings, categories, allPublished, adSlots] = await Promise.all([
+    getSiteSettings(),
+    getNavCategories(),
+    getPublishedArticles(),
+    getAdSlots(),
+  ]);
   const breakingNews = allPublished.filter((a) => a.isBreaking);
-  const adSlots = getAdSlots();
-  const comments = getCommentsForArticle(article.id);
-  const authorProfile = getAuthorByName(article.author);
+  const [comments, authorProfile] = await Promise.all([
+    getCommentsForArticle(article.id),
+    getAuthorByName(article.author),
+  ]);
 
   const relatedArticles = allPublished
     .filter((a) => a.id !== article.id && a.category === article.category)

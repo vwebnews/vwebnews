@@ -8,7 +8,7 @@ export async function GET() {
   if (!session.authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = readDb();
+  const db = await readDb();
   const safeBackup = { ...db, admin: undefined };
   return new NextResponse(JSON.stringify(safeBackup, null, 2), {
     status: 200,
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const currentDb = readDb();
+    const currentDb = await readDb();
     const restored: DatabaseSchema = {
       ...currentDb,
       settings: body.settings ? { ...currentDb.settings, ...body.settings } : currentDb.settings,
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       policies: body.policies || currentDb.policies,
       admin: currentDb.admin, // Preserve current admin password hash
     };
-    writeDb(restored);
+    await writeDb(restored);
     return NextResponse.json({ ok: true, articlesCount: restored.articles.length });
   } catch {
     return NextResponse.json({ error: "Failed to restore backup" }, { status: 400 });

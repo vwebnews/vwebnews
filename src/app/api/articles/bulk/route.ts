@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const action = String(body.action || "");
     const ids = Array.isArray(body.ids) ? (body.ids as string[]) : [];
-    const db = readDb();
+    const db = await readDb();
 
     if (action === "duplicate" && body.id) {
       const source = db.articles.find((a) => a.id === body.id);
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
         updatedAt: now,
       };
       db.articles.unshift(copy);
-      writeDb(db);
+      await writeDb(db);
       return NextResponse.json({ article: copy });
     }
 
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unknown bulk action" }, { status: 400 });
     }
 
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Bulk operation failed" }, { status: 400 });

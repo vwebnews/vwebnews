@@ -9,9 +9,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin || "http://localhost:3000";
-  const articles = getPublishedArticles();
-  const categories = getAllCategories();
-  const policies = Object.values(getAllPolicies());
+  const [articles, categories, policiesRecord] = await Promise.all([
+    getPublishedArticles(),
+    getAllCategories(),
+    getAllPolicies(),
+  ]);
+  const policies = Object.values(policiesRecord);
 
   const urls = [
     `<url><loc>${origin}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>`,

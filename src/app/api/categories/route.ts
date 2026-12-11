@@ -5,7 +5,7 @@ import { generateId, slugify } from "@/lib/utils";
 import { Category } from "@/types/news";
 
 export async function GET() {
-  const db = readDb();
+  const db = await readDb();
   const categories = [...db.categories].sort((a, b) => a.order - b.order);
   return NextResponse.json({ categories });
 }
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     if (!name) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
-    const db = readDb();
+    const db = await readDb();
     let slug = slugify(String(body.slug || name));
     if (db.categories.some((c) => c.slug === slug)) {
       slug = `${slug}-${Date.now().toString().slice(-3)}`;
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       showInNav: body.showInNav !== false,
     };
     db.categories.push(category);
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ category }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to add category" }, { status: 400 });
@@ -54,9 +54,9 @@ export async function PUT(req: NextRequest) {
     if (!Array.isArray(body.categories)) {
       return NextResponse.json({ error: "Invalid categories array" }, { status: 400 });
     }
-    const db = readDb();
+    const db = await readDb();
     db.categories = body.categories;
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ categories: db.categories });
   } catch {
     return NextResponse.json({ error: "Failed to update categories" }, { status: 400 });
@@ -73,8 +73,8 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: "Category id required" }, { status: 400 });
   }
-  const db = readDb();
+  const db = await readDb();
   db.categories = db.categories.filter((c) => c.id !== id);
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ ok: true });
 }

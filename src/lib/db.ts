@@ -17,6 +17,68 @@ import { createInitialSeedData } from "./seed";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "vweb-news.json");
+const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
+const SUPABASE_SERVICE_ROLE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_DATA_ROW_ID = "vweb-news";
+
+function hasSupabaseConfig(): boolean {
+  return Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+}
+
+async function readSupabaseDb(): Promise<DatabaseSchema | null> {
+  if (!hasSupabaseConfig()) return null;
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/app_data?select=value&id=eq.${SUPABASE_DATA_ROW_ID}`,
+    {
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY!,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+      },
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Supabase read failed (${response.status}): ${await response.text()}`
+    );
+  }
+
+  const rows = (await response.json()) as Array<{ value?: unknown }>;
+  if (!rows[0]?.value) return null;
+  return mergeWithDefaults(rows[0].value as Partial<DatabaseSchema>);
+}
+
+async function writeSupabaseDb(data: DatabaseSchema): Promise<void> {
+  if (!hasSupabaseConfig()) return;
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/app_data?on_conflict=id`,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY!,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+      },
+      body: JSON.stringify({
+        id: SUPABASE_DATA_ROW_ID,
+        value: data,
+        updated_at: new Date().toISOString(),
+      }),
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Supabase write failed (${response.status}): ${await response.text()}`
+    );
+  }
+}
 
 function mergeWithDefaults(parsed: Partial<DatabaseSchema>): DatabaseSchema {
   const defaults = createInitialSeedData();
@@ -47,11 +109,22 @@ function ensureDbFile(): DatabaseSchema {
   return mergeWithDefaults(JSON.parse(raw) as Partial<DatabaseSchema>);
 }
 
-export function readDb(): DatabaseSchema {
-  return ensureDbFile();
+export async function readDb(): Promise<DatabaseSchema> {
+  const remoteDb = await readSupabaseDb();
+  if (remoteDb) return remoteDb;
+  const localDb = ensureDbFile();
+  if (hasSupabaseConfig()) {
+    await writeSupabaseDb(localDb);
+  }
+  return localDb;
 }
 
-export function writeDb(data: DatabaseSchema): void {
+export async function writeDb(data: DatabaseSchema): Promise<void> {
+  if (hasSupabaseConfig()) {
+    await writeSupabaseDb(data);
+    return;
+  }
+
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -73,12 +146,12 @@ export function isArticleLive(article: Article): boolean {
 
 // ---------- Public / Filtered Queries ----------
 
-export function getPublishedArticles(options?: {
+export async function getPublishedArticles(options?: {
   category?: string;
   query?: string;
   limit?: number;
-}): Article[] {
-  const db = readDb();
+}): Promise<Article[]> {
+  const db = await readDb();
   let items = db.articles.filter(isArticleLive);
   if (options?.category) {
     items = items.filter((a) => a.category === options.category);
@@ -103,22 +176,26 @@ export function getPublishedArticles(options?: {
   return items;
 }
 
-export function getArticleBySlug(slug: string): Article | undefined {
-  const db = readDb();
+export async function getArticleBySlug(
+  slug: string
+): Promise<Article | undefined> {
+  const db = await readDb();
   return db.articles.find((a) => a.slug === slug);
 }
 
-export function incrementArticleViews(slug: string): number {
-  const db = readDb();
+export async function incrementArticleViews(slug: string): Promise<number> {
+  const db = await readDb();
   const article = db.articles.find((a) => a.slug === slug);
   if (!article) return 0;
   article.views = (article.views || 0) + 1;
-  writeDb(db);
+  await writeDb(db);
   return article.views;
 }
 
-export function getPublishedVideos(category?: string): VideoItem[] {
-  const db = readDb();
+export async function getPublishedVideos(
+  category?: string
+): Promise<VideoItem[]> {
+  const db = await readDb();
   let vids = db.videos.filter((v) => v.status === "published");
   if (category) {
     vids = vids.filter((v) => v.category === category);
@@ -129,20 +206,22 @@ export function getPublishedVideos(category?: string): VideoItem[] {
   );
 }
 
-export function getNavCategories(): Category[] {
-  const db = readDb();
+export async function getNavCategories(): Promise<Category[]> {
+  const db = await readDb();
   return [...db.categories]
     .filter((c) => c.showInNav)
     .sort((a, b) => a.order - b.order);
 }
 
-export function getAllCategories(): Category[] {
-  const db = readDb();
+export async function getAllCategories(): Promise<Category[]> {
+  const db = await readDb();
   return [...db.categories].sort((a, b) => a.order - b.order);
 }
 
-export function getCommentsForArticle(articleId: string): CommentItem[] {
-  const db = readDb();
+export async function getCommentsForArticle(
+  articleId: string
+): Promise<CommentItem[]> {
+  const db = await readDb();
   return db.comments
     .filter((c) => c.articleId === articleId && c.status === "approved")
     .sort(
@@ -151,33 +230,39 @@ export function getCommentsForArticle(articleId: string): CommentItem[] {
     );
 }
 
-export function getAuthors(): AuthorProfile[] {
-  return readDb().authors;
+export async function getAuthors(): Promise<AuthorProfile[]> {
+  return (await readDb()).authors;
 }
 
-export function getAuthorByName(name: string): AuthorProfile | undefined {
-  const db = readDb();
+export async function getAuthorByName(
+  name: string
+): Promise<AuthorProfile | undefined> {
+  const db = await readDb();
   return db.authors.find(
     (a) => a.name.toLowerCase() === name.trim().toLowerCase()
   );
 }
 
-export function getSubscribers(): SubscriberItem[] {
-  return readDb().subscribers;
+export async function getSubscribers(): Promise<SubscriberItem[]> {
+  return (await readDb()).subscribers;
 }
 
-export function getSiteSettings(): SiteSettings {
-  return readDb().settings;
+export async function getSiteSettings(): Promise<SiteSettings> {
+  return (await readDb()).settings;
 }
 
-export function getAdSlots(): Record<AdSlotKey, AdSlotConfig> {
-  return readDb().adSlots;
+export async function getAdSlots(): Promise<
+  Record<AdSlotKey, AdSlotConfig>
+> {
+  return (await readDb()).adSlots;
 }
 
-export function getPolicyPage(slug: string): PolicyPage | undefined {
-  return readDb().policies[slug];
+export async function getPolicyPage(
+  slug: string
+): Promise<PolicyPage | undefined> {
+  return (await readDb()).policies[slug];
 }
 
-export function getAllPolicies(): Record<string, PolicyPage> {
-  return readDb().policies;
+export async function getAllPolicies(): Promise<Record<string, PolicyPage>> {
+  return (await readDb()).policies;
 }

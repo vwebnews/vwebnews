@@ -16,12 +16,14 @@ import { estimateReadingTime, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const settings = getSiteSettings();
-  const categories = getNavCategories();
-  const articles = getPublishedArticles();
-  const videos = getPublishedVideos();
-  const adSlots = getAdSlots();
+export default async function HomePage() {
+  const [settings, categories, articles, videos, adSlots] = await Promise.all([
+    getSiteSettings(),
+    getNavCategories(),
+    getPublishedArticles(),
+    getPublishedVideos(),
+    getAdSlots(),
+  ]);
 
   const breakingNews = articles.filter((a) => a.isBreaking);
   const heroLead =

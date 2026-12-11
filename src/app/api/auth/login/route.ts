@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
 
-    const db = readDb();
+    const db = await readDb();
     if (
       email !== db.admin.email.toLowerCase() ||
       !verifyPassword(password, db.admin.passwordHash, db.admin.salt)

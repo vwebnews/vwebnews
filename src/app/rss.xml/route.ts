@@ -14,8 +14,10 @@ function escapeXml(str: string): string {
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin || "http://localhost:3000";
-  const settings = getSiteSettings();
-  const articles = getPublishedArticles({ limit: 30 });
+  const [settings, articles] = await Promise.all([
+    getSiteSettings(),
+    getPublishedArticles({ limit: 30 }),
+  ]);
 
   const items = articles
     .map(

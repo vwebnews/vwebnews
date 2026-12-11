@@ -18,16 +18,18 @@ export default async function PolicyPageRoute({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const policy = getPolicyPage(slug);
+  const policy = await getPolicyPage(slug);
   if (!policy) {
     notFound();
   }
 
-  const settings = getSiteSettings();
-  const categories = getNavCategories();
-  const articles = getPublishedArticles();
+  const [settings, categories, articles, adSlots] = await Promise.all([
+    getSiteSettings(),
+    getNavCategories(),
+    getPublishedArticles(),
+    getAdSlots(),
+  ]);
   const breakingNews = articles.filter((a) => a.isBreaking);
-  const adSlots = getAdSlots();
 
   return (
     <PortalShell

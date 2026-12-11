@@ -3,7 +3,7 @@ import { getAdminSession } from "@/lib/auth";
 import { readDb, writeDb } from "@/lib/db";
 
 export async function GET() {
-  const db = readDb();
+  const db = await readDb();
   return NextResponse.json({
     settings: db.settings,
     adSlots: db.adSlots,
@@ -20,7 +20,7 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const db = readDb();
+    const db = await readDb();
 
     if (body.settings) {
       db.settings = { ...db.settings, ...body.settings };
@@ -42,7 +42,7 @@ export async function PUT(req: NextRequest) {
       }
     }
 
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({
       ok: true,
       settings: db.settings,

@@ -1,6 +1,14 @@
 -- VWEB NEWS - Optional Supabase (PostgreSQL) Schema for Production Deployment
 -- Run this SQL inside your Supabase SQL Editor when migrating from local JSON storage.
 
+create table if not exists app_data (
+  id text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table app_data enable row level security;
+
 create table if not exists categories (
   id text primary key,
   name text not null,

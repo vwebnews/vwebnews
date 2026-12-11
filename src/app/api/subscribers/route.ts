@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   }
   const { searchParams } = new URL(req.url);
   const format = searchParams.get("format");
-  const db = readDb();
+  const db = await readDb();
 
   if (format === "csv") {
     const rows = [
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
+    const db = await readDb();
     const existing = db.subscribers.find((s) => s.email === email);
     if (existing) {
       return NextResponse.json({
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       subscribedAt: new Date().toISOString(),
     };
     db.subscribers.unshift(subscriber);
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ ok: true, subscriber }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to subscribe" }, { status: 400 });
@@ -73,8 +73,8 @@ export async function DELETE(req: NextRequest) {
   }
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
-  const db = readDb();
+  const db = await readDb();
   db.subscribers = db.subscribers.filter((s) => s.id !== id);
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ ok: true });
 }

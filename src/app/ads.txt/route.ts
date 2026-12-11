@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const settings = getSiteSettings();
+  const settings = await getSiteSettings();
   const content = settings.adsTxt || "";
   return new NextResponse(content, {
     status: 200,

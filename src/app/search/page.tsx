@@ -17,12 +17,14 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q = "" } = await searchParams;
-  const settings = getSiteSettings();
-  const categories = getNavCategories();
-  const allPublished = getPublishedArticles();
-  const results = q ? getPublishedArticles({ query: q }) : allPublished;
+  const [settings, categories, allPublished, adSlots] = await Promise.all([
+    getSiteSettings(),
+    getNavCategories(),
+    getPublishedArticles(),
+    getAdSlots(),
+  ]);
+  const results = q ? await getPublishedArticles({ query: q }) : allPublished;
   const breakingNews = allPublished.filter((a) => a.isBreaking);
-  const adSlots = getAdSlots();
 
   return (
     <PortalShell

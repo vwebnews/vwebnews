@@ -19,18 +19,21 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const allCategories = getAllCategories();
+  const allCategories = await getAllCategories();
   const currentCat = allCategories.find((c) => c.slug === slug);
   if (!currentCat) {
     notFound();
   }
 
-  const settings = getSiteSettings();
-  const navCategories = getNavCategories();
-  const allPublished = getPublishedArticles();
-  const categoryArticles = getPublishedArticles({ category: slug });
+  const [settings, navCategories, allPublished, categoryArticles, adSlots] =
+    await Promise.all([
+      getSiteSettings(),
+      getNavCategories(),
+      getPublishedArticles(),
+      getPublishedArticles({ category: slug }),
+      getAdSlots(),
+    ]);
   const breakingNews = allPublished.filter((a) => a.isBreaking);
-  const adSlots = getAdSlots();
 
   return (
     <PortalShell

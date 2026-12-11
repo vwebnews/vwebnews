@@ -15,7 +15,7 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await req.json();
-    const db = readDb();
+    const db = await readDb();
     const idx = db.videos.findIndex((v) => v.id === id);
     if (idx === -1) {
       return NextResponse.json({ error: "Video not found" }, { status: 404 });
@@ -45,7 +45,7 @@ export async function PATCH(
       thumbnailUrl,
     };
 
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ video: db.videos[idx] });
   } catch {
     return NextResponse.json({ error: "Failed to update video" }, { status: 400 });
@@ -62,12 +62,12 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const db = readDb();
+  const db = await readDb();
   const prevLen = db.videos.length;
   db.videos = db.videos.filter((v) => v.id !== id);
   if (db.videos.length === prevLen) {
     return NextResponse.json({ error: "Video not found" }, { status: 404 });
   }
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ ok: true });
 }

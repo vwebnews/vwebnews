@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const settings = getSiteSettings();
+  const settings = await getSiteSettings();
   const content =
     settings.robotsTxt ||
     "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/";

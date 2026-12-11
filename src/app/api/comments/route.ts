@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const articleId = searchParams.get("articleId");
   const all = searchParams.get("all") === "true";
 
-  const db = readDb();
+  const db = await readDb();
   if (all) {
     const session = await getAdminSession();
     if (!session.authenticated) {
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
+    const db = await readDb();
     const status =
       db.settings.commentModerationMode === "manual" ? "pending" : "approved";
 
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     };
 
     db.comments.unshift(comment);
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ comment, moderation: status }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to post comment" }, { status: 400 });
@@ -70,13 +70,13 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const id = String(body.id || "");
     const status = body.status === "pending" ? "pending" : "approved";
-    const db = readDb();
+    const db = await readDb();
     const cmt = db.comments.find((c) => c.id === id);
     if (!cmt) {
       return NextResponse.json({ error: "Comment not found" }, { status: 404 });
     }
     cmt.status = status;
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ comment: cmt });
   } catch {
     return NextResponse.json({ error: "Failed to update comment" }, { status: 400 });
@@ -90,8 +90,8 @@ export async function DELETE(req: NextRequest) {
   }
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
-  const db = readDb();
+  const db = await readDb();
   db.comments = db.comments.filter((c) => c.id !== id);
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ ok: true });
 }

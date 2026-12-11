@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const q = (searchParams.get("q") || "").toLowerCase().trim();
   const includeAll = searchParams.get("all") === "true";
 
-  const db = readDb();
+  const db = await readDb();
   const session = includeAll ? await getAdminSession() : { authenticated: false };
 
   let articles = [...db.articles];
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const db = readDb();
+    const db = await readDb();
 
     const title = String(body.title || "").trim();
     if (!title) {
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
     }
 
     db.articles.unshift(newArticle);
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ article: newArticle }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to create article" }, { status: 400 });

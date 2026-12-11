@@ -6,6 +6,6 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const views = incrementArticleViews(id);
+  const views = await incrementArticleViews(id);
   return NextResponse.json({ views });
 }

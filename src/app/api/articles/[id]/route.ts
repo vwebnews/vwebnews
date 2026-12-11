@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const db = readDb();
+  const db = await readDb();
   const article = db.articles.find((a) => a.id === id || a.slug === id);
   if (!article) {
     return NextResponse.json({ error: "Article not found" }, { status: 404 });
@@ -28,7 +28,7 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await req.json();
-    const db = readDb();
+    const db = await readDb();
     const idx = db.articles.findIndex((a) => a.id === id);
     if (idx === -1) {
       return NextResponse.json({ error: "Article not found" }, { status: 404 });
@@ -61,7 +61,7 @@ export async function PATCH(
       updatedAt: new Date().toISOString(),
     };
 
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ article: db.articles[idx] });
   } catch {
     return NextResponse.json({ error: "Failed to update article" }, { status: 400 });
@@ -78,12 +78,12 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const db = readDb();
+  const db = await readDb();
   const prevLen = db.articles.length;
   db.articles = db.articles.filter((a) => a.id !== id);
   if (db.articles.length === prevLen) {
     return NextResponse.json({ error: "Article not found" }, { status: 404 });
   }
-  writeDb(db);
+  await writeDb(db);
   return NextResponse.json({ ok: true });
 }

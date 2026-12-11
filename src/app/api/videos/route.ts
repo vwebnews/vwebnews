@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get("category") || "";
   const session = includeAll ? await getAdminSession() : { authenticated: false };
 
-  const db = readDb();
+  const db = await readDb();
   let videos = [...db.videos];
   if (!session.authenticated) {
     videos = videos.filter((v) => v.status === "published");
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
+    const db = await readDb();
     const videoType = detectVideoType(videoUrl);
     const autoThumb =
       videoType === "youtube"
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     }
 
     db.videos.unshift(newVideo);
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({ video: newVideo }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to add video" }, { status: 400 });

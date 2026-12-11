@@ -7,7 +7,7 @@ export async function GET() {
   if (!session.authenticated) {
     return NextResponse.json({ authenticated: false }, { status: 200 });
   }
-  const db = readDb();
+  const db = await readDb();
   return NextResponse.json({
     authenticated: true,
     admin: { email: db.admin.email, name: db.admin.name },

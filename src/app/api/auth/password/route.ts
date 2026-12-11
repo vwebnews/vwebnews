@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
+    const db = await readDb();
     if (!verifyPassword(currentPassword, db.admin.passwordHash, db.admin.salt)) {
       return NextResponse.json(
         { error: "Current password is incorrect" },
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     if (newEmail) db.admin.email = newEmail;
     if (newName) db.admin.name = newName;
 
-    writeDb(db);
+    await writeDb(db);
     return NextResponse.json({
       ok: true,
       admin: { email: db.admin.email, name: db.admin.name },
