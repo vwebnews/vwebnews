@@ -62,7 +62,7 @@ async function writeSupabaseDb(data: DatabaseSchema): Promise<void> {
         apikey: SUPABASE_SERVICE_ROLE_KEY!,
         Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
         "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates",
+        Prefer: "resolution=merge-duplicates,return=minimal",
       },
       body: JSON.stringify({
         id: SUPABASE_DATA_ROW_ID,
