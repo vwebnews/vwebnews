@@ -67,7 +67,6 @@ async function writeSupabaseDb(data: DatabaseSchema): Promise<void> {
       body: JSON.stringify({
         id: SUPABASE_DATA_ROW_ID,
         value: data,
-        updated_at: new Date().toISOString(),
       }),
       cache: "no-store",
     }
