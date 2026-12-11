@@ -51,6 +51,12 @@ export async function PUT(req: NextRequest) {
     });
   } catch (error) {
     console.error("Settings update failed:", error);
-    return NextResponse.json({ error: "Failed to save settings" }, { status: 400 });
+    return NextResponse.json(
+      {
+        error: "Failed to save settings",
+        detail: error instanceof Error ? error.message : "Unknown database error",
+      },
+      { status: 400 }
+    );
   }
 }
