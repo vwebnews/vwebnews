@@ -35,7 +35,8 @@ export async function POST(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 7,
     });
     return res;
-  } catch {
+  } catch (error) {
+    console.error("Admin login failed:", error);
     return NextResponse.json({ error: "Login failed" }, { status: 400 });
   }
 }

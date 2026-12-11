@@ -49,7 +49,8 @@ export async function PUT(req: NextRequest) {
       adSlots: db.adSlots,
       policies: db.policies,
     });
-  } catch {
+  } catch (error) {
+    console.error("Settings update failed:", error);
     return NextResponse.json({ error: "Failed to save settings" }, { status: 400 });
   }
 }

@@ -42,7 +42,8 @@ export async function POST(req: NextRequest) {
       ok: true,
       admin: { email: db.admin.email, name: db.admin.name },
     });
-  } catch {
+  } catch (error) {
+    console.error("Credential update failed:", error);
     return NextResponse.json({ error: "Failed to update credentials" }, { status: 400 });
   }
 }
