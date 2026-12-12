@@ -43,6 +43,7 @@ import {
   PolicyPagesManager,
   SiteSettingsManager,
 } from "@/components/admin/SettingsAndPoliciesManager";
+import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { formatDate } from "@/lib/utils";
 
 type AdminTab =
@@ -210,13 +211,19 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl text-white">
-          <div className="flex items-center justify-center mb-6">
-            <span className="bg-red-600 text-white font-black px-2.5 py-1 rounded-l text-xl">
-              VWEB
-            </span>
-            <span className="bg-white text-slate-950 font-black px-2.5 py-1 rounded-r text-xl">
-              ADMIN
-            </span>
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex-1" />
+            <div className="flex items-center justify-center">
+              <span className="bg-red-600 text-white font-black px-2.5 py-1 rounded-l text-xl">
+                VWEB
+              </span>
+              <span className="bg-white text-slate-950 font-black px-2.5 py-1 rounded-r text-xl">
+                ADMIN
+              </span>
+            </div>
+            <div className="flex flex-1 justify-end">
+              <PwaInstallButton />
+            </div>
           </div>
           <h1 className="text-xl font-bold text-center mb-1">
             Newsroom Control Panel
@@ -356,14 +363,17 @@ export default function AdminPage() {
               ADMIN
             </span>
           </div>
-          <Link
-            href="/"
-            target="_blank"
-            className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
-            title="Open Public Site"
-          >
-            <ExternalLink className="w-4 h-4" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <PwaInstallButton />
+            <Link
+              href="/"
+              target="_blank"
+              className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300"
+              title="Open Public Site"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
         <nav className="p-3 flex-1 space-y-1 overflow-x-auto flex lg:flex-col gap-1">

@@ -17,6 +17,7 @@ import {
 import { Article, Category, SiteSettings } from "@/types/news";
 import { useTheme } from "./ThemeProvider";
 import { extractYouTubeId } from "@/lib/utils";
+import { PwaInstallButton } from "./PwaInstallButton";
 
 export function SiteHeader({
   settings,
@@ -98,6 +99,7 @@ export function SiteHeader({
               <PlayCircle className="w-3.5 h-3.5 text-red-500" />
               Watch Live &amp; Videos
             </Link>
+            <PwaInstallButton />
             <Link
               href="/admin"
               className="inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-100 px-2.5 py-0.5 rounded text-[11px] font-medium transition"
