@@ -552,28 +552,36 @@ export function CommentsAndSecurityManager({
   const [newEmail, setNewEmail] = useState(adminEmail);
   const [newName, setNewName] = useState(adminName);
   const [secMsg, setSecMsg] = useState("");
+  const [isUpdatingCredentials, setIsUpdatingCredentials] = useState(false);
   const [commentFilter, setCommentFilter] = useState<"all" | "pending" | "approved">("all");
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     setSecMsg("");
-    const res = await fetch("/api/auth/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        currentPassword,
-        newPassword,
-        newEmail,
-        newName,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setSecMsg("Admin credentials updated successfully!");
-      setCurrentPassword("");
-      setNewPassword("");
-    } else {
-      setSecMsg(data.error || "Failed to update password");
+    setIsUpdatingCredentials(true);
+    try {
+      const res = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          newEmail,
+          newName,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSecMsg("Admin credentials updated successfully!");
+        setCurrentPassword("");
+        setNewPassword("");
+      } else {
+        setSecMsg(data.error || "Failed to update password");
+      }
+    } catch {
+      setSecMsg("Unable to reach the server. Please try again.");
+    } finally {
+      setIsUpdatingCredentials(false);
     }
   };
 
@@ -662,9 +670,10 @@ export function CommentsAndSecurityManager({
         )}
         <button
           type="submit"
+          disabled={isUpdatingCredentials}
           className="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 rounded-xl transition"
         >
-          Update Admin Security
+          {isUpdatingCredentials ? "Updating..." : "Update Admin Security"}
         </button>
       </form>
 

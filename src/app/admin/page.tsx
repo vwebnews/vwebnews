@@ -68,6 +68,7 @@ export default function AdminPage() {
   const [loginEmail, setLoginEmail] = useState("admin@vwebnews.com");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   // Dashboard Data
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
@@ -87,31 +88,21 @@ export default function AdminPage() {
   const [restoreMsg, setRestoreMsg] = useState("");
 
   const loadAllAdminData = useCallback(async () => {
-    const [artRes, vidRes, setRes, cmtRes, authRes, subRes] = await Promise.all([
-      fetch("/api/articles?all=true"),
-      fetch("/api/videos?all=true"),
-      fetch("/api/settings"),
-      fetch("/api/comments?all=true"),
-      fetch("/api/authors"),
-      fetch("/api/subscribers"),
-    ]);
+    const res = await fetch("/api/admin/data");
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to load admin data");
+    }
 
-    const artData = await artRes.json();
-    const vidData = await vidRes.json();
-    const setData = await setRes.json();
-    const cmtData = await cmtRes.json();
-    const authData = await authRes.json();
-    const subData = await subRes.json();
-
-    setArticles(artData.articles || []);
-    setVideos(vidData.videos || []);
-    setCategories(setData.categories || []);
-    setSettings(setData.settings || null);
-    setAdSlots(setData.adSlots || null);
-    setPolicies(setData.policies || null);
-    setComments(cmtData.comments || []);
-    setAuthors(authData.authors || []);
-    setSubscribers(subData.subscribers || []);
+    setArticles(data.articles || []);
+    setVideos(data.videos || []);
+    setCategories(data.categories || []);
+    setSettings(data.settings || null);
+    setAdSlots(data.adSlots || null);
+    setPolicies(data.policies || null);
+    setComments(data.comments || []);
+    setAuthors(data.authors || []);
+    setSubscribers(data.subscribers || []);
   }, []);
 
   useEffect(() => {
@@ -124,6 +115,10 @@ export default function AdminPage() {
           setAdminUser(data.admin);
           await loadAllAdminData();
         }
+      } catch (error) {
+        setLoadError(
+          error instanceof Error ? error.message : "Failed to load admin data"
+        );
       } finally {
         setLoading(false);
       }
@@ -133,6 +128,7 @@ export default function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
+    setLoadError("");
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -145,7 +141,13 @@ export default function AdminPage() {
     }
     setAuthenticated(true);
     setAdminUser(data.admin);
-    await loadAllAdminData();
+    try {
+      await loadAllAdminData();
+    } catch (error) {
+      setLoadError(
+        error instanceof Error ? error.message : "Failed to load admin data"
+      );
+    }
   };
 
   const handleLogout = async () => {
@@ -253,6 +255,11 @@ export default function AdminPage() {
 
             {loginError && (
               <p className="text-xs font-semibold text-red-400">{loginError}</p>
+            )}
+            {loadError && (
+              <p role="alert" className="text-xs font-semibold text-red-400">
+                {loadError}
+              </p>
             )}
 
             <button
@@ -403,6 +410,11 @@ export default function AdminPage() {
 
       {/* Main Content */}
       <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
+        {loadError && (
+          <p role="alert" className="mb-4 text-sm font-semibold text-red-600">
+            {loadError}
+          </p>
+        )}
         {activeTab === "dashboard" && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
