@@ -271,11 +271,7 @@ export default function AdminPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-slate-800 text-center space-y-2">
-            <p className="text-[11px] text-slate-400">
-              Default login: <code className="text-slate-200">admin@vwebnews.com</code> /{" "}
-              <code className="text-slate-200">admin123</code> (change anytime in Security tab)
-            </p>
+          <div className="mt-6 pt-4 border-t border-slate-800 text-center">
             <Link
               href="/"
               className="inline-block text-xs text-red-400 hover:underline"
