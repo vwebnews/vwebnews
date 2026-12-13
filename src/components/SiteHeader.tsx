@@ -37,11 +37,22 @@ export function SiteHeader({
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [liveTvOpen, setLiveTvOpen] = useState(false);
+  const uniqueBreakingNews = Array.from(
+    new Map(
+      breakingNews
+        .filter((item) => item.title.trim())
+        .map((item) => [
+          item.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-IN"),
+          item,
+        ])
+    ).values()
+  );
 
   useEffect(() => {
     const update = () => {
       setNowText(
         new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
           weekday: "short",
           day: "numeric",
           month: "short",
@@ -49,6 +60,8 @@ export function SiteHeader({
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
+          hourCycle: "h23",
+          timeZoneName: "short",
         }).format(new Date())
       );
     };
@@ -77,7 +90,7 @@ export function SiteHeader({
             </span>
             <span className="hidden sm:inline text-slate-400">|</span>
             <span className="text-slate-300 font-mono text-[11px] sm:text-xs">
-              {nowText || "Loading live time..."}
+              {nowText || "IST"}
             </span>
           </div>
 
@@ -297,7 +310,7 @@ export function SiteHeader({
       </nav>
 
       {/* Breaking News Ticker */}
-      {settings.breakingTickerEnabled && breakingNews.length > 0 && (
+      {settings.breakingTickerEnabled && uniqueBreakingNews.length > 0 && (
         <div className="bg-red-600 text-white overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 flex items-center h-9">
             <span className="bg-slate-950 text-white text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded mr-3 shrink-0 flex items-center gap-1.5">
@@ -306,9 +319,9 @@ export function SiteHeader({
             </span>
             <div className="overflow-hidden flex-1 relative">
               <div className="ticker-track flex items-center whitespace-nowrap animate-ticker w-max">
-                {[...breakingNews, ...breakingNews].map((item, idx) => (
+                {uniqueBreakingNews.map((item) => (
                   <Link
-                    key={`${item.id}-${idx}`}
+                    key={item.id}
                     href={`/article/${item.slug}`}
                     className="text-xs sm:text-sm font-semibold hover:underline mx-6 inline-flex items-center gap-2"
                   >

@@ -11,20 +11,20 @@
     "logoText": "VWEB NEWS",
     "logoUrl": "",
     "contactEmail": "editorial@vwebnews.com",
-    "contactPhone": "+91 98765 43210",
-    "address": "Media House, Sector 18, New Delhi - 110001, India",
+    "contactPhone": "",
+    "address": "",
     "socialLinks": {
-      "facebook": "https://facebook.com",
-      "twitter": "https://x.com",
-      "youtube": "https://youtube.com",
-      "instagram": "https://instagram.com",
-      "whatsapp": "https://whatsapp.com"
+      "facebook": "",
+      "twitter": "",
+      "youtube": "",
+      "instagram": "",
+      "whatsapp": ""
     },
     "footerText": "© 2026 VWEB NEWS Digital Media Network. All Rights Reserved. Independent Digital Journalism & Video Broadcast.",
     "breakingTickerEnabled": true,
     "globalHeaderScripts": "",
     "globalFooterScripts": "",
-    "adsTxt": "# Add your Google AdSense publisher line below\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0",
+    "adsTxt": "# Add your authorized Google AdSense seller record here.",
     "adsensePublisherId": ""
   },
   "categories": [

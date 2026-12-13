@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { AdSlotConfig, Category, SiteSettings } from "@/types/news";
 import { AdSlotRenderer } from "./AdSlotRenderer";
+import { SITE_CONTACT } from "@/lib/site-config";
 
 export function SiteFooter({
   settings,
@@ -152,23 +153,27 @@ export function SiteFooter({
             </p>
 
             <div className="space-y-2.5 text-xs text-slate-400 pt-1">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                <span>{settings.address}</span>
-              </div>
+              {SITE_CONTACT.address && (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                  <span>{SITE_CONTACT.address}</span>
+                </div>
+              )}
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-red-500 shrink-0" />
                 <a
-                  href={`mailto:${settings.contactEmail}`}
+                  href={`mailto:${SITE_CONTACT.email}`}
                   className="hover:text-white transition"
                 >
-                  {settings.contactEmail}
+                  {SITE_CONTACT.email}
                 </a>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-red-500 shrink-0" />
-                <span>{settings.contactPhone}</span>
-              </div>
+              {SITE_CONTACT.phone && (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-red-500 shrink-0" />
+                  <a href={`tel:${SITE_CONTACT.phone}`}>{SITE_CONTACT.phone}</a>
+                </div>
+              )}
             </div>
           </div>
 
@@ -212,7 +217,7 @@ export function SiteFooter({
               {policyLinks.map((p) => (
                 <li key={p.slug}>
                   <Link
-                    href={`/policy/${p.slug}`}
+                    href={p.slug === "terms" ? "/policy/terms" : `/${p.slug}`}
                     className="group inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition"
                   >
                     <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-red-500 group-hover:translate-x-0.5 transition" />
@@ -231,7 +236,7 @@ export function SiteFooter({
             </h3>
 
             <div className="flex flex-wrap gap-2">
-              {Object.entries(settings.socialLinks)
+              {Object.entries(SITE_CONTACT.socialLinks)
                 .filter(([, url]) => Boolean(url))
                 .map(([network, url]) => (
                   <a
@@ -277,7 +282,7 @@ export function SiteFooter({
                 ads.txt
               </Link>
               <Link
-                href="/policy/privacy-policy"
+                href="/privacy-policy"
                 className="hover:text-slate-300 transition"
               >
                 Privacy

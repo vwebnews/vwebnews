@@ -31,12 +31,47 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
-  if (!article) {
+  if (!article || article.status !== "published") {
     return { title: "Article Not Found | VWEB NEWS" };
   }
+  const title = article.seoTitle || `${article.title} | VWEB NEWS`;
+  const contentSummary = article.content
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const description =
+    article.seoDescription?.trim() ||
+    article.excerpt?.trim() ||
+    contentSummary ||
+    `Read the latest ${article.category} news from VWEB NEWS.`;
+  const image = article.featuredImage || "/images/cover-national.svg";
+  const imagePath = image.split(/[?#]/, 1)[0].toLowerCase();
+  const socialImage = imagePath.endsWith(".svg")
+    ? `/api/og/${encodeURIComponent(article.slug)}`
+    : image;
+  const url = `/article/${article.slug}`;
   return {
-    title: article.seoTitle || `${article.title} | VWEB NEWS`,
-    description: article.seoDescription || article.excerpt,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url,
+      siteName: "VWEB NEWS",
+      images: [{ url: socialImage, alt: article.title }],
+      publishedTime: article.publishedAt,
+      modifiedTime: article.updatedAt || article.publishedAt,
+      authors: [article.author],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: socialImage, alt: article.title }],
+    },
   };
 }
 

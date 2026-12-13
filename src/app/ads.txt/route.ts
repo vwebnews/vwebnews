@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const settings = await getSiteSettings();
-  const content = settings.adsTxt || "";
+  const content =
+    settings.adsTxt?.trim() ||
+    "# Add your authorized advertising seller records here.";
   return new NextResponse(content, {
     status: 200,
     headers: {

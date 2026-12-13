@@ -1,5 +1,11 @@
 import { DatabaseSchema } from "@/types/news";
 import { hashPassword } from "./auth";
+import { LEGAL_PAGE_CONTENT } from "./legal-content";
+import {
+  POLICY_CONTENT_VERSION,
+  PUBLIC_POLICY_PAGES,
+  SITE_CONTACT,
+} from "./site-config";
 
 export function createInitialSeedData(): DatabaseSchema {
   const defaultCreds = hashPassword("admin123");
@@ -19,26 +25,18 @@ export function createInitialSeedData(): DatabaseSchema {
       tagline: "Fast. Fearless. Factual Digital Journalism.",
       logoText: "VWEB NEWS",
       logoUrl: "",
-      contactEmail: "editorial@vwebnews.com",
-      contactPhone: "+91 98765 43210",
-      address: "Media House, Sector 18, New Delhi - 110001, India",
-      socialLinks: {
-        facebook: "https://facebook.com",
-        twitter: "https://x.com",
-        youtube: "https://youtube.com",
-        instagram: "https://instagram.com",
-        whatsapp: "https://whatsapp.com",
-      },
+      contactEmail: SITE_CONTACT.email,
+      contactPhone: SITE_CONTACT.phone,
+      address: SITE_CONTACT.address,
+      socialLinks: { ...SITE_CONTACT.socialLinks },
       footerText:
         "© 2026 VWEB NEWS Digital Media Network. All Rights Reserved. Independent Digital Journalism & Video Broadcast.",
       breakingTickerEnabled: true,
       globalHeaderScripts: "",
       globalFooterScripts: "",
-      adsTxt:
-        "# Add your Google AdSense publisher line below\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0",
+      adsTxt: "# Add your authorized Google AdSense seller record here.",
       adsensePublisherId: "",
-      robotsTxt:
-        "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: http://localhost:3000/sitemap.xml",
+      robotsTxt: "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/",
       googleVerificationMeta: "",
       commentModerationMode: "auto",
       liveTvEnabled: true,
@@ -395,64 +393,18 @@ export function createInitialSeedData(): DatabaseSchema {
       },
     },
     policies: {
-      about: {
-        slug: "about",
-        title: "About Us",
-        content: `<h2>About VWEB NEWS</h2>
-<p><strong>VWEB NEWS</strong> is an independent, digital-first news portal and multimedia broadcast channel committed to delivering accurate, timely, and public-interest journalism across National Affairs, Politics, Business, Sports, Technology, Entertainment, and Regional Updates.</p>
-<h3>Our Mission</h3>
-<p>We believe trustworthy journalism empowers citizens. Every story published on VWEB NEWS goes through multi-level editorial verification, primary source cross-checking, and clear separation between news reporting, analysis, and sponsored content.</p>
-<h3>Newsroom Leadership & Contact</h3>
-<p>For press releases, corrections, or editorial inquiries, contact our newsroom at <strong>editorial@vwebnews.com</strong>.</p>`,
-        updatedAt: now,
-      },
-      contact: {
-        slug: "contact",
-        title: "Contact Us",
-        content: `<h2>Get in Touch with VWEB NEWS</h2>
-<p>We welcome reader feedback, news tips, editorial corrections, advertising inquiries, and partnership proposals.</p>
-<ul>
-<li><strong>Editorial Desk:</strong> editorial@vwebnews.com</li>
-<li><strong>Advertising &amp; Partnerships:</strong> ads@vwebnews.com</li>
-<li><strong>Phone:</strong> +91 98765 43210</li>
-<li><strong>Office Address:</strong> Media House, Sector 18, New Delhi - 110001, India</li>
-</ul>
-<p>Our editorial team reviews reader messages Monday through Saturday during business hours and responds promptly to urgent correction requests.</p>`,
-        updatedAt: now,
-      },
-      "privacy-policy": {
-        slug: "privacy-policy",
-        title: "Privacy Policy",
-        content: `<h2>Privacy Policy</h2>
-<p>At <strong>VWEB NEWS</strong>, accessible from our website, the privacy of our visitors is one of our main priorities. This Privacy Policy document explains the types of information collected and recorded by VWEB NEWS and how we use it.</p>
-<h3>Log Files &amp; Cookies</h3>
-<p>VWEB NEWS follows standard procedures of using log files and essential cookies to remember reader preferences (such as Dark/Light theme selection) and analyze aggregated traffic trends.</p>
-<h3>Google AdSense &amp; Third-Party Advertising</h3>
-<p>Google, as a third-party vendor, uses cookies (including the DoubleClick DART cookie) to serve ads based on a user's prior visits to our website or other websites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings.</p>
-<h3>Consent</h3>
-<p>By using our website, you hereby consent to our Privacy Policy and agree to its terms.</p>`,
-        updatedAt: now,
-      },
-      disclaimer: {
-        slug: "disclaimer",
-        title: "Disclaimer",
-        content: `<h2>Website Disclaimer</h2>
-<p>All information on <strong>VWEB NEWS</strong> is published in good faith and for general news and informational purposes only. While we strive for complete factual accuracy, VWEB NEWS does not make warranties regarding completeness or reliability of third-party external links.</p>
-<p>Any action you take upon the information you find on this website is strictly at your own risk. Market updates, financial commentary, and technology reviews do not constitute personalized financial or legal advice.</p>`,
-        updatedAt: now,
-      },
-      "editorial-policy": {
-        slug: "editorial-policy",
-        title: "Editorial Policy & Fact-Checking",
-        content: `<h2>Editorial Policy &amp; Fact-Checking Standards</h2>
-<p><strong>VWEB NEWS</strong> adheres to strict journalistic ethics centered on independence, fairness, attribution, and prompt correction of errors.</p>
-<ul>
-<li><strong>Source Verification:</strong> All breaking news claims are verified via official statements, accredited correspondents, or multiple independent witnesses before publication.</li>
-<li><strong>Corrections Policy:</strong> When an error is identified, we update the article transparently with an editorial note detailing the correction.</li>
-<li><strong>Editorial Independence:</strong> Advertisers and commercial partners have zero influence over news selection or editorial conclusions.</li>
-</ul>`,
-        updatedAt: now,
-      },
+      ...Object.fromEntries(
+        PUBLIC_POLICY_PAGES.map((page) => [
+          page.slug,
+          {
+            slug: page.slug,
+            title: page.title,
+            content: LEGAL_PAGE_CONTENT[page.slug],
+            updatedAt: now,
+            contentVersion: POLICY_CONTENT_VERSION,
+          },
+        ])
+      ),
       terms: {
         slug: "terms",
         title: "Terms & Conditions",

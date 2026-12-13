@@ -14,6 +14,7 @@ import {
   VideoItem,
 } from "@/types/news";
 import { createInitialSeedData } from "./seed";
+import { POLICY_CONTENT_VERSION, PUBLIC_POLICY_PAGES } from "./site-config";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "vweb-news.json");
@@ -81,6 +82,13 @@ async function writeSupabaseDb(data: DatabaseSchema): Promise<void> {
 
 function mergeWithDefaults(parsed: Partial<DatabaseSchema>): DatabaseSchema {
   const defaults = createInitialSeedData();
+  const policies = { ...defaults.policies, ...(parsed.policies || {}) };
+  for (const page of PUBLIC_POLICY_PAGES) {
+    if (parsed.policies?.[page.slug]?.contentVersion !== POLICY_CONTENT_VERSION) {
+      policies[page.slug] = defaults.policies[page.slug];
+    }
+  }
+
   return {
     admin: parsed.admin || defaults.admin,
     settings: { ...defaults.settings, ...(parsed.settings || {}) },
@@ -91,7 +99,7 @@ function mergeWithDefaults(parsed: Partial<DatabaseSchema>): DatabaseSchema {
     subscribers: parsed.subscribers || defaults.subscribers,
     authors: parsed.authors || defaults.authors,
     adSlots: { ...defaults.adSlots, ...(parsed.adSlots || {}) },
-    policies: { ...defaults.policies, ...(parsed.policies || {}) },
+    policies,
   };
 }
 

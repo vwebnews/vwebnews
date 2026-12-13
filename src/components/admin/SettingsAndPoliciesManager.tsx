@@ -106,8 +106,8 @@ export function SiteSettingsManager({
             Site Settings &amp; Navigation Manager
           </h2>
           <p className="text-xs text-slate-500">
-            Configure branding, contact info, social links, breaking ticker, and
-            navigation menu categories.
+            Configure branding, breaking ticker, and navigation. Public contact
+            and social details are maintained in src/lib/site-config.ts.
           </p>
         </div>
         <button
@@ -173,39 +173,6 @@ export function SiteSettingsManager({
               />
             </label>
           </div>
-        </div>
-        <div>
-          <label className="block text-xs font-bold uppercase mb-1">
-            Contact Email
-          </label>
-          <input
-            type="email"
-            value={form.contactEmail}
-            onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold uppercase mb-1">
-            Contact Phone
-          </label>
-          <input
-            type="text"
-            value={form.contactPhone}
-            onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
-          />
-        </div>
-        <div className="md:col-span-2">
-          <label className="block text-xs font-bold uppercase mb-1">
-            Office Address
-          </label>
-          <input
-            type="text"
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
-          />
         </div>
         <div className="md:col-span-2">
           <label className="block text-xs font-bold uppercase mb-1">
@@ -313,34 +280,6 @@ export function SiteSettingsManager({
               Show Videos on Home
             </label>
           </div>
-        </div>
-      </div>
-
-      {/* Social Links */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-        <h3 className="font-bold text-base mb-4">Social Media Channels</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Object.entries(form.socialLinks).map(([key, val]) => (
-            <div key={key}>
-              <label className="block text-xs font-bold uppercase mb-1">
-                {key}
-              </label>
-              <input
-                type="url"
-                value={val}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    socialLinks: {
-                      ...form.socialLinks,
-                      [key]: e.target.value,
-                    },
-                  })
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs"
-              />
-            </div>
-          ))}
         </div>
       </div>
 

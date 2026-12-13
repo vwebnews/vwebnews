@@ -94,6 +94,7 @@ export interface PolicyPage {
   title: string;
   content: string; // HTML rich text
   updatedAt: string;
+  contentVersion?: number;
 }
 
 export type AccentColor = "red" | "blue" | "emerald" | "amber";
