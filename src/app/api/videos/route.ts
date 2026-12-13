@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import { readDb, saveVideoRecord } from "@/lib/db";
 import {
   detectVideoType,
   generateId,
@@ -81,10 +81,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    db.videos.unshift(newVideo);
-    await writeDb(db);
-    return NextResponse.json({ video: newVideo }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to add video" }, { status: 400 });
+    const savedVideo = await saveVideoRecord(newVideo);
+    return NextResponse.json({ video: savedVideo }, { status: 201 });
+  } catch (error) {
+    console.error("Video creation failed:", error);
+    return NextResponse.json({ error: "Failed to add video" }, { status: 500 });
   }
 }

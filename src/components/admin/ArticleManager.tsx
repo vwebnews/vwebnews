@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Article, AuthorProfile, Category } from "@/types/news";
 import { formatDate, slugify } from "@/lib/utils";
+import { compressImageForUpload } from "@/lib/client-image";
 import { RichTextEditor } from "./RichTextEditor";
 
 interface ArticleFormState {
@@ -44,7 +45,7 @@ const emptyForm = (defaultCat: string): ArticleFormState => ({
   tags: "",
   excerpt: "",
   content: "<p>Write your full news report here...</p>",
-  featuredImage: "/images/cover-national.svg",
+  featuredImage: "",
   author: "VWEB Desk",
   isBreaking: false,
   isFeatured: false,
@@ -140,12 +141,17 @@ export function ArticleManager({
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", await compressImageForUpload(file));
       const res = await fetch("/api/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (res.ok && data.url) {
-        setEditing({ ...editing, featuredImage: data.url });
+      if (!res.ok) {
+        throw new Error(data.error || "Image upload failed");
       }
+      setEditing({ ...editing, featuredImage: data.url });
+    } catch (error) {
+      setFeedback(
+        error instanceof Error ? error.message : "Image upload failed"
+      );
     } finally {
       setUploading(false);
     }
@@ -529,14 +535,16 @@ export function ArticleManager({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploading}
               className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition"
             >
-              {saving
-                ? "Saving..."
-                : editing.id
-                  ? "Update Article"
-                  : "Publish Article"}
+              {uploading
+                ? "Uploading image..."
+                : saving
+                  ? "Saving..."
+                  : editing.id
+                    ? "Update Article"
+                    : "Publish Article"}
             </button>
           </div>
         </form>

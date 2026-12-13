@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import {
+  deleteCategoryRecord,
+  readDb,
+  saveCategories,
+  saveCategoryRecord,
+} from "@/lib/db";
 import { generateId, slugify } from "@/lib/utils";
 import { Category } from "@/types/news";
 
@@ -36,7 +41,7 @@ export async function POST(req: NextRequest) {
       showInNav: body.showInNav !== false,
     };
     db.categories.push(category);
-    await writeDb(db);
+    await saveCategoryRecord(category);
     return NextResponse.json({ category }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Failed to add category" }, { status: 400 });
@@ -54,10 +59,8 @@ export async function PUT(req: NextRequest) {
     if (!Array.isArray(body.categories)) {
       return NextResponse.json({ error: "Invalid categories array" }, { status: 400 });
     }
-    const db = await readDb();
-    db.categories = body.categories;
-    await writeDb(db);
-    return NextResponse.json({ categories: db.categories });
+    await saveCategories(body.categories);
+    return NextResponse.json({ categories: body.categories });
   } catch {
     return NextResponse.json({ error: "Failed to update categories" }, { status: 400 });
   }
@@ -73,8 +76,6 @@ export async function DELETE(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: "Category id required" }, { status: 400 });
   }
-  const db = await readDb();
-  db.categories = db.categories.filter((c) => c.id !== id);
-  await writeDb(db);
+  await deleteCategoryRecord(id);
   return NextResponse.json({ ok: true });
 }

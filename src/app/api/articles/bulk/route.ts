@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import {
+  deleteArticleRecords,
+  readDb,
+  saveArticleCollection,
+  saveArticleRecord,
+} from "@/lib/db";
 import { generateId } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
@@ -32,9 +37,8 @@ export async function POST(req: NextRequest) {
         publishedAt: now,
         updatedAt: now,
       };
-      db.articles.unshift(copy);
-      await writeDb(db);
-      return NextResponse.json({ article: copy });
+      const saved = await saveArticleRecord(copy);
+      return NextResponse.json({ article: saved });
     }
 
     if (ids.length === 0) {
@@ -78,9 +82,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unknown bulk action" }, { status: 400 });
     }
 
-    await writeDb(db);
+    if (action === "delete") {
+      await deleteArticleRecords(ids);
+    } else {
+      await saveArticleCollection(db.articles.filter((article) => idSet.has(article.id)));
+    }
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: "Bulk operation failed" }, { status: 400 });
+  } catch (error) {
+    console.error("Article bulk operation failed:", error);
+    return NextResponse.json({ error: "Bulk operation failed" }, { status: 500 });
   }
 }

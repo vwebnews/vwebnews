@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import {
+  deleteArticleRecord,
+  isArticleLive,
+  readDb,
+  saveArticleRecord,
+} from "@/lib/db";
 import { slugify } from "@/lib/utils";
 
 export async function GET(
@@ -11,6 +16,10 @@ export async function GET(
   const db = await readDb();
   const article = db.articles.find((a) => a.id === id || a.slug === id);
   if (!article) {
+    return NextResponse.json({ error: "Article not found" }, { status: 404 });
+  }
+  const session = await getAdminSession();
+  if (!session.authenticated && !isArticleLive(article)) {
     return NextResponse.json({ error: "Article not found" }, { status: 404 });
   }
   return NextResponse.json({ article });
@@ -61,10 +70,11 @@ export async function PATCH(
       updatedAt: new Date().toISOString(),
     };
 
-    await writeDb(db);
-    return NextResponse.json({ article: db.articles[idx] });
-  } catch {
-    return NextResponse.json({ error: "Failed to update article" }, { status: 400 });
+    const savedArticle = await saveArticleRecord(db.articles[idx]);
+    return NextResponse.json({ article: savedArticle });
+  } catch (error) {
+    console.error("Article update failed:", error);
+    return NextResponse.json({ error: "Failed to update article" }, { status: 500 });
   }
 }
 
@@ -79,11 +89,9 @@ export async function DELETE(
 
   const { id } = await params;
   const db = await readDb();
-  const prevLen = db.articles.length;
-  db.articles = db.articles.filter((a) => a.id !== id);
-  if (db.articles.length === prevLen) {
+  if (!db.articles.some((article) => article.id === id)) {
     return NextResponse.json({ error: "Article not found" }, { status: 404 });
   }
-  await writeDb(db);
+  await deleteArticleRecord(id);
   return NextResponse.json({ ok: true });
 }

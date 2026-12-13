@@ -66,7 +66,7 @@ export default function AdminPage() {
   });
 
   // Login state
-  const [loginEmail, setLoginEmail] = useState("admin@vwebnews.com");
+  const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loadError, setLoadError] = useState("");

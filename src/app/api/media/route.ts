@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { getAdminSession } from "@/lib/auth";
+import {
+  createSupabaseServiceClient,
+  hasSupabaseServiceConfig,
+} from "@/lib/supabase";
 
 export interface MediaAsset {
   name: string;
   url: string;
-  folder: "uploads" | "images";
+  folder: "uploads" | "images" | "storage";
   sizeBytes: number;
   updatedAt: string;
   deletable: boolean;
@@ -45,6 +49,36 @@ export async function GET() {
   }
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
   const imagesDir = path.join(process.cwd(), "public", "images");
+  if (hasSupabaseServiceConfig()) {
+    const { data: storageFiles, error } = await createSupabaseServiceClient()
+      .storage.from("news-images")
+      .list("", { limit: 500, sortBy: { column: "created_at", order: "desc" } });
+    if (error) {
+      console.error("Supabase media listing failed:", error.message);
+      return NextResponse.json({ error: "Could not load media library" }, { status: 502 });
+    }
+    const storedAssets: MediaAsset[] = (storageFiles || []).map((file) => {
+      const { data } = createSupabaseServiceClient()
+        .storage.from("news-images")
+        .getPublicUrl(file.name);
+      return {
+        name: file.name,
+        url: data.publicUrl,
+        folder: "storage",
+        sizeBytes: Number(file.metadata?.size || 0),
+        updatedAt: file.updated_at || file.created_at || new Date().toISOString(),
+        deletable: true,
+      };
+    });
+    const files = [
+      ...storedAssets,
+      ...scanFolder(imagesDir, "images", false),
+    ].sort(
+      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+    return NextResponse.json({ files });
+  }
+
   const files = [
     ...scanFolder(uploadsDir, "uploads", true),
     ...scanFolder(imagesDir, "images", false),
@@ -64,6 +98,20 @@ export async function DELETE(req: NextRequest) {
   const filename = path.basename(searchParams.get("name") || "");
   if (!filename) {
     return NextResponse.json({ error: "Filename required" }, { status: 400 });
+  }
+
+  if (hasSupabaseServiceConfig()) {
+    if (filename !== searchParams.get("name")) {
+      return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
+    }
+    const { error } = await createSupabaseServiceClient()
+      .storage.from("news-images")
+      .remove([filename]);
+    if (error) {
+      console.error("Supabase media deletion failed:", error.message);
+      return NextResponse.json({ error: "Could not delete media file" }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
   }
 
   const uploadsDir = path.join(process.cwd(), "public", "uploads");

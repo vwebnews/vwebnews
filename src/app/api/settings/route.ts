@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import { readDb, saveAdSlots, writeDb } from "@/lib/db";
 
 export async function GET() {
   const db = await readDb();
@@ -27,6 +27,7 @@ export async function PUT(req: NextRequest) {
     }
     if (body.adSlots) {
       db.adSlots = { ...db.adSlots, ...body.adSlots };
+      await saveAdSlots(db.adSlots);
     }
     if (body.policies) {
       for (const [slug, policy] of Object.entries(body.policies)) {

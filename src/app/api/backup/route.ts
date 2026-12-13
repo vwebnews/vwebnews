@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import {
+  deleteArticleRecords,
+  deleteCategoryRecord,
+  deleteVideoRecord,
+  readDb,
+  saveAdSlots,
+  saveArticleCollection,
+  saveCategories,
+  saveVideoCollection,
+  writeDb,
+} from "@/lib/db";
 import { DatabaseSchema } from "@/types/news";
 
 export async function GET() {
@@ -48,6 +58,25 @@ export async function POST(req: NextRequest) {
       admin: currentDb.admin, // Preserve current admin password hash
     };
     await writeDb(restored);
+    await saveCategories(restored.categories);
+    await saveArticleCollection(restored.articles);
+    await saveVideoCollection(restored.videos);
+    await saveAdSlots(restored.adSlots);
+    await deleteArticleRecords(
+      currentDb.articles
+        .filter((article) => !restored.articles.some((item) => item.id === article.id))
+        .map((article) => article.id)
+    );
+    for (const video of currentDb.videos) {
+      if (!restored.videos.some((item) => item.id === video.id)) {
+        await deleteVideoRecord(video.id);
+      }
+    }
+    for (const category of currentDb.categories) {
+      if (!restored.categories.some((item) => item.id === category.id)) {
+        await deleteCategoryRecord(category.id);
+      }
+    }
     return NextResponse.json({ ok: true, articlesCount: restored.articles.length });
   } catch {
     return NextResponse.json({ error: "Failed to restore backup" }, { status: 400 });

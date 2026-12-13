@@ -1,5 +1,4 @@
 import { DatabaseSchema } from "@/types/news";
-import { hashPassword } from "./auth";
 import { LEGAL_PAGE_CONTENT } from "./legal-content";
 import {
   POLICY_CONTENT_VERSION,
@@ -8,17 +7,16 @@ import {
 } from "./site-config";
 
 export function createInitialSeedData(): DatabaseSchema {
-  const defaultCreds = hashPassword("admin123");
   const now = new Date().toISOString();
   const hoursAgo = (h: number) =>
     new Date(Date.now() - h * 3600 * 1000).toISOString();
 
   return {
     admin: {
-      email: "admin@vwebnews.com",
-      passwordHash: defaultCreds.hash,
-      salt: defaultCreds.salt,
-      name: "Chief Editor",
+      email: "",
+      passwordHash: "",
+      salt: "",
+      name: "VWEB Desk",
     },
     settings: {
       siteName: "VWEB NEWS",

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { isArticleLive, readDb, writeDb } from "@/lib/db";
+import { isArticleLive, readDb, saveArticleRecord } from "@/lib/db";
 import { generateId, slugify } from "@/lib/utils";
 import { Article } from "@/types/news";
 
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       tags,
       excerpt: String(body.excerpt || ""),
       content: String(body.content || ""),
-      featuredImage: String(body.featuredImage || "/images/cover-national.svg"),
+      featuredImage: String(body.featuredImage || ""),
       author: String(body.author || db.admin.name || "VWEB Desk"),
       isBreaking: Boolean(body.isBreaking),
       isFeatured: Boolean(body.isFeatured),
@@ -100,10 +100,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    db.articles.unshift(newArticle);
-    await writeDb(db);
-    return NextResponse.json({ article: newArticle }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create article" }, { status: 400 });
+    const savedArticle = await saveArticleRecord(newArticle);
+    return NextResponse.json({ article: savedArticle }, { status: 201 });
+  } catch (error) {
+    console.error("Article creation failed:", error);
+    return NextResponse.json(
+      { error: "Failed to create article" },
+      { status: 500 }
+    );
   }
 }

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Edit3, Plus, Trash2, Upload, Video, X } from "lucide-react";
 import { Category, VideoItem } from "@/types/news";
 import { formatDate, getYouTubeThumbnail } from "@/lib/utils";
+import { compressImageForUpload } from "@/lib/client-image";
 
 interface VideoFormState {
   id?: string;
@@ -37,6 +38,8 @@ export function VideoManager({
 }) {
   const [editing, setEditing] = useState<VideoFormState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [feedback, setFeedback] = useState("");
 
   const handleVideoUrlChange = (url: string) => {
     if (!editing) return;
@@ -51,12 +54,21 @@ export function VideoManager({
   const handleThumbUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !editing) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (res.ok && data.url) {
+    setUploading(true);
+    setFeedback("");
+    try {
+      const fd = new FormData();
+      fd.append("file", await compressImageForUpload(file));
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Image upload failed");
       setEditing({ ...editing, thumbnailUrl: data.url });
+    } catch (error) {
+      setFeedback(
+        error instanceof Error ? error.message : "Image upload failed"
+      );
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -158,6 +170,9 @@ export function VideoManager({
                   />
                 </label>
               </div>
+              {uploading && (
+                <p className="mt-1 text-xs text-slate-500">Uploading image...</p>
+              )}
             </div>
 
             <div>
@@ -222,6 +237,11 @@ export function VideoManager({
             </select>
           </div>
 
+          {feedback && (
+            <p role="alert" className="text-sm text-red-600">
+              {feedback}
+            </p>
+          )}
           <div className="flex justify-end gap-3">
             <button
               type="button"

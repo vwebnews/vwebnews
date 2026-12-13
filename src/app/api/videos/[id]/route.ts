@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import { deleteVideoRecord, readDb, saveVideoRecord } from "@/lib/db";
 import { detectVideoType, getYouTubeThumbnail } from "@/lib/utils";
 
 export async function PATCH(
@@ -45,10 +45,11 @@ export async function PATCH(
       thumbnailUrl,
     };
 
-    await writeDb(db);
-    return NextResponse.json({ video: db.videos[idx] });
-  } catch {
-    return NextResponse.json({ error: "Failed to update video" }, { status: 400 });
+    const savedVideo = await saveVideoRecord(db.videos[idx]);
+    return NextResponse.json({ video: savedVideo });
+  } catch (error) {
+    console.error("Video update failed:", error);
+    return NextResponse.json({ error: "Failed to update video" }, { status: 500 });
   }
 }
 
@@ -63,11 +64,9 @@ export async function DELETE(
 
   const { id } = await params;
   const db = await readDb();
-  const prevLen = db.videos.length;
-  db.videos = db.videos.filter((v) => v.id !== id);
-  if (db.videos.length === prevLen) {
+  if (!db.videos.some((video) => video.id === id)) {
     return NextResponse.json({ error: "Video not found" }, { status: 404 });
   }
-  await writeDb(db);
+  await deleteVideoRecord(id);
   return NextResponse.json({ ok: true });
 }
