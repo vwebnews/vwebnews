@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { revalidateTag, unstable_cache } from "next/cache";
 import {
   AdSlotConfig,
   AdSlotKey,
@@ -28,6 +29,12 @@ const SUPABASE_URL = (
 const SUPABASE_SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SUPABASE_DATA_ROW_ID = "vweb-news";
+const NEWSROOM_DB_CACHE_TAG = "newsroom-db";
+const NEWSROOM_MIGRATION_CACHE_TAG = "newsroom-migration";
+
+function invalidateNewsroomDb(): void {
+  revalidateTag(NEWSROOM_DB_CACHE_TAG);
+}
 
 function hasSupabaseConfig(): boolean {
   return hasSupabaseServiceConfig();
@@ -274,9 +281,20 @@ async function ensureStructuredContentMigration(
   }
 }
 
+const ensureCachedStructuredContentMigration = unstable_cache(
+  async () => {
+    await ensureStructuredContentMigration(createInitialSeedData());
+  },
+  ["newsroom-structured-content-migration-v1"],
+  {
+    revalidate: 86_400,
+    tags: [NEWSROOM_MIGRATION_CACHE_TAG],
+  }
+);
+
 async function readStructuredContent(defaults: DatabaseSchema): Promise<DatabaseSchema> {
   if (!hasSupabaseConfig()) return defaults;
-  await ensureStructuredContentMigration(defaults);
+  await ensureCachedStructuredContentMigration();
   const supabase = createSupabaseServiceClient();
   const [articles, videos, categories, slots] = await Promise.all([
     supabase.from("articles").select("*").order("published_at", { ascending: false }),
@@ -351,7 +369,7 @@ function ensureDbFile(): DatabaseSchema {
   return mergeWithDefaults(JSON.parse(raw) as Partial<DatabaseSchema>);
 }
 
-export async function readDb(): Promise<DatabaseSchema> {
+async function loadDb(): Promise<DatabaseSchema> {
   const remoteDb = await readSupabaseDb();
   const db = remoteDb || ensureDbFile();
   if (!hasSupabaseConfig()) return db;
@@ -361,18 +379,27 @@ export async function readDb(): Promise<DatabaseSchema> {
   return readStructuredContent(db);
 }
 
+const getCachedDb = unstable_cache(loadDb, ["newsroom-db"], {
+  revalidate: 60,
+  tags: [NEWSROOM_DB_CACHE_TAG],
+});
+
+export async function readDb(): Promise<DatabaseSchema> {
+  return structuredClone(await getCachedDb());
+}
+
 export async function writeDb(data: DatabaseSchema): Promise<void> {
   if (hasSupabaseConfig()) {
     await writeSupabaseDb(data);
-    return;
+  } else {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tempFile = path.join(DATA_DIR, `vweb-news.${Date.now()}.tmp`);
+    fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(tempFile, DB_FILE);
   }
-
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  const tempFile = path.join(DATA_DIR, `vweb-news.${Date.now()}.tmp`);
-  fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf8");
-  fs.renameSync(tempFile, DB_FILE);
+  invalidateNewsroomDb();
 }
 
 export async function saveArticleRecord(article: Article): Promise<Article> {
@@ -391,6 +418,7 @@ export async function saveArticleRecord(article: Article): Promise<Article> {
       .select("*")
       .single();
     if (error) throw new Error(`Could not save article: ${error.message}`);
+    invalidateNewsroomDb();
     return articleFromRow(data as Record<string, unknown>);
   }
   const db = await readDb();
@@ -413,6 +441,7 @@ export async function saveArticleCollection(articles: Article[]): Promise<void> 
       .from("articles")
       .upsert(articles.map(articleToRow), { onConflict: "id" });
     if (error) throw new Error(`Could not save article changes: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -431,6 +460,7 @@ export async function deleteArticleRecords(ids: string[]): Promise<void> {
       .delete()
       .in("id", ids);
     if (error) throw new Error(`Could not delete articles: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -459,6 +489,7 @@ export async function saveVideoRecord(video: VideoItem): Promise<VideoItem> {
       .select("*")
       .single();
     if (error) throw new Error(`Could not save video: ${error.message}`);
+    invalidateNewsroomDb();
     return videoFromRow(data as Record<string, unknown>);
   }
   const db = await readDb();
@@ -481,6 +512,7 @@ export async function deleteVideoRecord(id: string): Promise<void> {
       .delete()
       .eq("id", id);
     if (error) throw new Error(`Could not delete video: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -495,6 +527,7 @@ export async function saveVideoCollection(videos: VideoItem[]): Promise<void> {
       .from("videos")
       .upsert(videos.map(videoToRow), { onConflict: "id" });
     if (error) throw new Error(`Could not save videos: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -518,6 +551,7 @@ export async function saveAdSlots(
         { onConflict: "slot_name" }
       );
     if (error) throw new Error(`Could not save advertising slots: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -532,6 +566,7 @@ export async function saveCategories(categories: Category[]): Promise<void> {
         .from("categories")
         .upsert(categories.map(categoryToRow), { onConflict: "id" });
       if (error) throw new Error(`Could not save categories: ${error.message}`);
+      invalidateNewsroomDb();
     }
     return;
   }
@@ -546,6 +581,7 @@ export async function saveCategoryRecord(category: Category): Promise<void> {
       .from("categories")
       .upsert(categoryToRow(category), { onConflict: "id" });
     if (error) throw new Error(`Could not save category: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -562,6 +598,7 @@ export async function deleteCategoryRecord(id: string): Promise<void> {
       .delete()
       .eq("id", id);
     if (error) throw new Error(`Could not delete category: ${error.message}`);
+    invalidateNewsroomDb();
     return;
   }
   const db = await readDb();
@@ -626,6 +663,7 @@ export async function incrementArticleViews(slug: string): Promise<number> {
       { article_slug: slug }
     );
     if (error) throw new Error(`Could not increment article views: ${error.message}`);
+    invalidateNewsroomDb();
     return Number(data || 0);
   }
   const db = await readDb();

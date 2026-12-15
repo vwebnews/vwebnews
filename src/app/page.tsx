@@ -14,7 +14,7 @@ import { VideoChannelSection } from "@/components/VideoChannelSection";
 import { AdSlotRenderer } from "@/components/AdSlotRenderer";
 import { estimateReadingTime, formatDate } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [settings, categories, articles, videos, adSlots] = await Promise.all([
