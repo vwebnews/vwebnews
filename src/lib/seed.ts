@@ -7,9 +7,10 @@ import {
 } from "./site-config";
 
 export function createInitialSeedData(): DatabaseSchema {
-  const now = new Date().toISOString();
+  const baseTime = Date.now();
+  const now = new Date(baseTime).toISOString();
   const hoursAgo = (h: number) =>
-    new Date(Date.now() - h * 3600 * 1000).toISOString();
+    new Date(baseTime - h * 3600 * 1000).toISOString();
 
   return {
     admin: {
@@ -124,7 +125,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: true,
         isFeatured: true,
         status: "published",
-        views: 14820,
+        views: 0,
         seoTitle: "India Unveils Next-Gen Digital Public Infrastructure Mission | VWEB NEWS",
         seoDescription:
           "Union Cabinet approves DPI 2.0 Mission integrating fiber, AI civic portals, and state governance grids across 500 districts.",
@@ -154,7 +155,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: true,
         isFeatured: false,
         status: "published",
-        views: 9430,
+        views: 0,
         seoTitle: "Sensex & Nifty Hit Fresh Record Highs | VWEB NEWS",
         seoDescription: "Banking and semiconductor stocks drive benchmark Indian indices to new highs.",
         publishedAt: hoursAgo(2),
@@ -177,7 +178,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: false,
         isFeatured: false,
         status: "published",
-        views: 7210,
+        views: 0,
         publishedAt: hoursAgo(4),
         updatedAt: hoursAgo(4),
       },
@@ -203,7 +204,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: true,
         isFeatured: false,
         status: "published",
-        views: 18650,
+        views: 0,
         publishedAt: hoursAgo(5),
         updatedAt: hoursAgo(5),
       },
@@ -225,7 +226,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: false,
         isFeatured: false,
         status: "published",
-        views: 11290,
+        views: 0,
         publishedAt: hoursAgo(7),
         updatedAt: hoursAgo(7),
       },
@@ -245,7 +246,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: false,
         isFeatured: false,
         status: "published",
-        views: 6410,
+        views: 0,
         publishedAt: hoursAgo(10),
         updatedAt: hoursAgo(10),
       },
@@ -265,7 +266,7 @@ export function createInitialSeedData(): DatabaseSchema {
         isBreaking: false,
         isFeatured: false,
         status: "published",
-        views: 5190,
+        views: 0,
         publishedAt: hoursAgo(14),
         updatedAt: hoursAgo(14),
       },
@@ -283,7 +284,7 @@ export function createInitialSeedData(): DatabaseSchema {
           "Ground report exploring how fiber networks and automated civic centers are transforming district administration.",
         isFeatured: true,
         status: "published",
-        views: 4320,
+        views: 0,
         publishedAt: hoursAgo(3),
       },
       {
@@ -298,7 +299,7 @@ export function createInitialSeedData(): DatabaseSchema {
           "Our financial desk breaks down banking margins, semiconductor capex, and institutional flows.",
         isFeatured: false,
         status: "published",
-        views: 2890,
+        views: 0,
         publishedAt: hoursAgo(6),
       },
       {
@@ -313,7 +314,7 @@ export function createInitialSeedData(): DatabaseSchema {
           "Tactical breakdown of yorker execution, field placements, and turning points in the T20 series decider.",
         isFeatured: false,
         status: "published",
-        views: 6150,
+        views: 0,
         publishedAt: hoursAgo(8),
       },
     ],

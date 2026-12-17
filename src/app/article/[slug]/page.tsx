@@ -20,7 +20,7 @@ import {
   ArticleViewTracker,
 } from "@/components/ArticleInteractions";
 import { NewsCard } from "@/components/NewsCard";
-import { estimateReadingTime, formatDateTime } from "@/lib/utils";
+import { estimateReadingTime, getArticleTimestampLabel } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -187,7 +187,7 @@ export default async function ArticlePage({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-4 h-4" />
-              {formatDateTime(article.publishedAt)}
+              {getArticleTimestampLabel(article)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="w-4 h-4" />

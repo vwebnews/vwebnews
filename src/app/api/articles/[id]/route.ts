@@ -61,13 +61,35 @@ export async function PATCH(
             .filter(Boolean)
         : current.tags;
 
+    const nextStatus =
+      body.status === "draft"
+        ? "draft"
+        : body.status === "published"
+          ? "published"
+          : current.status;
+    const now = new Date().toISOString();
+    const nextScheduledAt =
+      body.scheduledAt !== undefined
+        ? body.scheduledAt
+          ? String(body.scheduledAt)
+          : undefined
+        : current.scheduledAt;
+    const nextPublishedAt =
+      current.status === "draft" && nextStatus === "published"
+        ? nextScheduledAt || now
+        : current.publishedAt;
+
     db.articles[idx] = {
       ...current,
       ...body,
       id: current.id,
       slug: nextSlug || current.slug,
+      status: nextStatus,
       tags,
-      updatedAt: new Date().toISOString(),
+      views: current.views,
+      scheduledAt: nextScheduledAt,
+      publishedAt: nextPublishedAt,
+      updatedAt: now,
     };
 
     const savedArticle = await saveArticleRecord(db.articles[idx]);

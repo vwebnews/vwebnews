@@ -84,11 +84,34 @@ export function ArticleShareBar({
   );
 }
 
+const trackedSlugsInMemory = new Set<string>();
+
 export function ArticleViewTracker({ slug }: { slug: string }) {
   useEffect(() => {
+    const storageKey = `vweb_viewed_${slug}`;
+    if (trackedSlugsInMemory.has(slug)) return;
+    try {
+      if (window.sessionStorage.getItem(storageKey)) return;
+      window.sessionStorage.setItem(storageKey, "1");
+    } catch {
+      // Ignore sessionStorage errors in restricted browser contexts
+    }
+    trackedSlugsInMemory.add(slug);
+
     fetch(`/api/articles/${encodeURIComponent(slug)}/view`, {
       method: "POST",
-    }).catch(() => {});
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("View increment failed");
+      })
+      .catch(() => {
+        trackedSlugsInMemory.delete(slug);
+        try {
+          window.sessionStorage.removeItem(storageKey);
+        } catch {
+          // ignore
+        }
+      });
   }, [slug]);
   return null;
 }

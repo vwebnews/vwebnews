@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Clock, Eye } from "lucide-react";
 import { Article } from "@/types/news";
-import { estimateReadingTime, formatDate } from "@/lib/utils";
+import { estimateReadingTime, getArticleTimestampLabel } from "@/lib/utils";
 
 export function NewsCard({
   article,
@@ -39,7 +39,7 @@ export function NewsCard({
             {article.title}
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            {formatDate(article.publishedAt)}
+            {getArticleTimestampLabel(article)}
           </p>
         </div>
       </Link>
@@ -68,8 +68,12 @@ export function NewsCard({
             {article.title}
           </h3>
         </Link>
-        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-4 flex-1">
+        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 flex-1">
           {article.excerpt}
+        </p>
+
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
+          {getArticleTimestampLabel(article)}
         </p>
 
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">

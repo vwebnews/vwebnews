@@ -12,7 +12,7 @@ import { PortalShell } from "@/components/PortalShell";
 import { NewsCard } from "@/components/NewsCard";
 import { VideoChannelSection } from "@/components/VideoChannelSection";
 import { AdSlotRenderer } from "@/components/AdSlotRenderer";
-import { estimateReadingTime, formatDate } from "@/lib/utils";
+import { estimateReadingTime, getArticleTimestampLabel } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -82,7 +82,7 @@ export default async function HomePage() {
                   <span className="font-semibold text-white">
                     By {heroLead.author}
                   </span>
-                  <span>{formatDate(heroLead.publishedAt)}</span>
+                  <span>{getArticleTimestampLabel(heroLead)}</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
                     {estimateReadingTime(heroLead.content)}

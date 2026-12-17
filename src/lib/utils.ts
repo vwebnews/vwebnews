@@ -32,6 +32,7 @@ export function detectVideoType(url: string): "youtube" | "mp4" {
 export function formatDate(iso: string): string {
   try {
     return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -44,6 +45,7 @@ export function formatDate(iso: string): string {
 export function formatDateTime(iso: string): string {
   try {
     return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -53,6 +55,44 @@ export function formatDateTime(iso: string): string {
   } catch {
     return iso;
   }
+}
+
+/**
+ * Formats an ISO timestamp in Indian Standard Time (IST) as "[Date, Time] IST".
+ */
+export function formatDateTimeIST(iso: string): string {
+  try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return iso;
+    const formatted = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(date);
+    return `${formatted} IST`;
+  } catch {
+    return iso;
+  }
+}
+
+/**
+ * Returns "Updated: [Date, Time] IST" when updatedAt is later than publishedAt,
+ * otherwise returns "Published: [Date, Time] IST".
+ */
+export function getArticleTimestampLabel(article: {
+  publishedAt: string;
+  updatedAt?: string;
+}): string {
+  const pubTime = new Date(article.publishedAt).getTime();
+  const updTime = article.updatedAt ? new Date(article.updatedAt).getTime() : NaN;
+  if (!Number.isNaN(updTime) && !Number.isNaN(pubTime) && updTime > pubTime) {
+    return `Updated: ${formatDateTimeIST(article.updatedAt!)}`;
+  }
+  return `Published: ${formatDateTimeIST(article.publishedAt)}`;
 }
 
 export function estimateReadingTime(html: string): string {

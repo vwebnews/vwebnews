@@ -53,6 +53,9 @@ export async function POST(req: NextRequest) {
     } else if (action === "publish") {
       db.articles.forEach((a) => {
         if (idSet.has(a.id)) {
+          if (a.status === "draft") {
+            a.publishedAt = a.scheduledAt || now;
+          }
           a.status = "published";
           a.updatedAt = now;
         }

@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
       seoTitle: String(body.seoTitle || title),
       seoDescription: String(body.seoDescription || body.excerpt || ""),
       scheduledAt: scheduledAt || undefined,
-      publishedAt: scheduledAt || body.publishedAt || now,
+      publishedAt: scheduledAt || now,
       updatedAt: now,
     };
 
