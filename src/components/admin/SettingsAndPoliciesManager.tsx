@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Check,
   CheckCircle2,
   FileText,
   KeyRound,
+  Mail,
   MessageSquare,
   Palette,
   Plus,
@@ -39,6 +40,14 @@ export function SiteSettingsManager({
   const [newCatName, setNewCatName] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    setCatList(categories);
+  }, [categories]);
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -106,8 +115,8 @@ export function SiteSettingsManager({
             Site Settings &amp; Navigation Manager
           </h2>
           <p className="text-xs text-slate-500">
-            Configure branding, breaking ticker, and navigation. Public contact
-            and social details are maintained in src/lib/site-config.ts.
+            Configure branding, footer contact email &amp; details, social links,
+            breaking ticker, and navigation.
           </p>
         </div>
         <button
@@ -197,6 +206,93 @@ export function SiteSettingsManager({
             />
             Show Red Breaking News Ticker Bar Globally
           </label>
+        </div>
+      </div>
+
+      {/* Footer Contact Details & Social Links */}
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <h3 className="font-bold text-base flex items-center gap-2">
+          <Mail className="w-4 h-4 text-red-600" />
+          Footer Contact Details &amp; Social Links
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase mb-1">
+              Public Contact Email (Footer)
+            </label>
+            <input
+              type="email"
+              value={form.contactEmail || ""}
+              onChange={(e) =>
+                setForm({ ...form, contactEmail: e.target.value })
+              }
+              placeholder="e.g. vwebnews@gmail.com"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase mb-1">
+              Contact Phone (Optional)
+            </label>
+            <input
+              type="text"
+              value={form.contactPhone || ""}
+              onChange={(e) =>
+                setForm({ ...form, contactPhone: e.target.value })
+              }
+              placeholder="e.g. +91 98765 43210"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-xs font-bold uppercase mb-1">
+              Newsroom Address (Optional)
+            </label>
+            <input
+              type="text"
+              value={form.address || ""}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              placeholder="e.g. Mumbai, Maharashtra, India"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          {(
+            [
+              ["facebook", "Facebook URL"],
+              ["twitter", "X / Twitter URL"],
+              ["youtube", "YouTube URL"],
+              ["instagram", "Instagram URL"],
+              ["whatsapp", "WhatsApp Channel URL"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key}>
+              <label className="block text-xs font-bold uppercase mb-1">
+                {label}
+              </label>
+              <input
+                type="url"
+                value={form.socialLinks?.[key] || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    socialLinks: {
+                      facebook: form.socialLinks?.facebook || "",
+                      twitter: form.socialLinks?.twitter || "",
+                      youtube: form.socialLinks?.youtube || "",
+                      instagram: form.socialLinks?.instagram || "",
+                      whatsapp: form.socialLinks?.whatsapp || "",
+                      [key]: e.target.value,
+                    },
+                  })
+                }
+                placeholder="https://..."
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm"
+              />
+            </div>
+          ))}
         </div>
       </div>
 

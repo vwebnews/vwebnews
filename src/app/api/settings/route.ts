@@ -23,7 +23,14 @@ export async function PUT(req: NextRequest) {
     const db = await readDb();
 
     if (body.settings) {
-      db.settings = { ...db.settings, ...body.settings };
+      db.settings = {
+        ...db.settings,
+        ...body.settings,
+        socialLinks: {
+          ...db.settings.socialLinks,
+          ...(body.settings.socialLinks || {}),
+        },
+      };
     }
     if (body.adSlots) {
       db.adSlots = { ...db.adSlots, ...body.adSlots };

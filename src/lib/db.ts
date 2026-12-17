@@ -344,7 +344,14 @@ function mergeWithDefaults(parsed: Partial<DatabaseSchema>): DatabaseSchema {
 
   return {
     admin: parsed.admin || defaults.admin,
-    settings: { ...defaults.settings, ...(parsed.settings || {}) },
+    settings: {
+      ...defaults.settings,
+      ...(parsed.settings || {}),
+      socialLinks: {
+        ...defaults.settings.socialLinks,
+        ...(parsed.settings?.socialLinks || {}),
+      },
+    },
     categories: parsed.categories || defaults.categories,
     articles: parsed.articles || defaults.articles,
     videos: parsed.videos || defaults.videos,

@@ -63,6 +63,14 @@ export function SiteFooter({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const contactEmail = settings.contactEmail?.trim() || SITE_CONTACT.email;
+  const contactPhone = settings.contactPhone?.trim() || SITE_CONTACT.phone;
+  const contactAddress = settings.address?.trim() || SITE_CONTACT.address;
+  const socialLinks = {
+    ...SITE_CONTACT.socialLinks,
+    ...(settings.socialLinks || {}),
+  };
+
   return (
     <>
       <div className="max-w-7xl mx-auto px-4 mt-8">
@@ -153,25 +161,29 @@ export function SiteFooter({
             </p>
 
             <div className="space-y-2.5 text-xs text-slate-400 pt-1">
-              {SITE_CONTACT.address && (
+              {contactAddress && (
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                  <span>{SITE_CONTACT.address}</span>
+                  <span>{contactAddress}</span>
                 </div>
               )}
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-red-500 shrink-0" />
-                <a
-                  href={`mailto:${SITE_CONTACT.email}`}
-                  className="hover:text-white transition"
-                >
-                  {SITE_CONTACT.email}
-                </a>
-              </div>
-              {SITE_CONTACT.phone && (
+              {contactEmail && (
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-red-500 shrink-0" />
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="hover:text-white transition"
+                  >
+                    {contactEmail}
+                  </a>
+                </div>
+              )}
+              {contactPhone && (
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-red-500 shrink-0" />
-                  <a href={`tel:${SITE_CONTACT.phone}`}>{SITE_CONTACT.phone}</a>
+                  <a href={`tel:${contactPhone}`} className="hover:text-white transition">
+                    {contactPhone}
+                  </a>
                 </div>
               )}
             </div>
@@ -236,8 +248,8 @@ export function SiteFooter({
             </h3>
 
             <div className="flex flex-wrap gap-2">
-              {Object.entries(SITE_CONTACT.socialLinks)
-                .filter(([, url]) => Boolean(url))
+              {Object.entries(socialLinks)
+                .filter(([, url]) => Boolean(url && url.trim()))
                 .map(([network, url]) => (
                   <a
                     key={network}
